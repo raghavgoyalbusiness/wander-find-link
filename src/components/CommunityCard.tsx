@@ -25,11 +25,12 @@ export function CommunityCard({ community, index = 0 }: CommunityCardProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.4, ease: [0.2, 0, 0, 1] }}
-      whileHover={{ y: -4 }}
-      className="group rounded-4xl border border-border bg-card p-8 shadow-card transition-shadow duration-300 hover:shadow-card-hover"
+      initial={{ opacity: 0, y: 16, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ delay: index * 0.06, duration: 0.5, ease: [0.2, 0, 0, 1] }}
+      whileHover={{ y: -6, scale: 1.02, transition: { duration: 0.25, ease: [0.2, 0, 0, 1] } }}
+      whileTap={{ scale: 0.98 }}
+      className="group rounded-4xl border border-border bg-card p-8 shadow-card transition-[box-shadow,border-color] duration-300 hover:shadow-card-hover hover:border-primary/20 cursor-pointer"
     >
       {/* Top: Location */}
       <div className="mb-3 flex items-center gap-2">
