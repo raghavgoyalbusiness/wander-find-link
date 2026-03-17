@@ -40,6 +40,7 @@ const App = () => (
         <main>
           <AnimatedRoutes />
         </main>
+        <SuggestCommunityModal />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
