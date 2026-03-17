@@ -14,7 +14,194 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      cities: {
+        Row: {
+          community_count: number
+          country: string
+          flag: string
+          id: string
+          latitude: number
+          longitude: number
+          name: string
+        }
+        Insert: {
+          community_count?: number
+          country: string
+          flag?: string
+          id?: string
+          latitude?: number
+          longitude?: number
+          name: string
+        }
+        Update: {
+          community_count?: number
+          country?: string
+          flag?: string
+          id?: string
+          latitude?: number
+          longitude?: number
+          name?: string
+        }
+        Relationships: []
+      }
+      communities: {
+        Row: {
+          activity_level: string
+          category: string
+          country: string
+          created_at: string
+          description: string | null
+          facebook_url: string | null
+          flag: string
+          id: string
+          instagram_url: string | null
+          linkedin_url: string | null
+          location: string
+          member_count: number
+          name: string
+          tags: string[] | null
+          tiktok_url: string | null
+        }
+        Insert: {
+          activity_level?: string
+          category: string
+          country: string
+          created_at?: string
+          description?: string | null
+          facebook_url?: string | null
+          flag?: string
+          id?: string
+          instagram_url?: string | null
+          linkedin_url?: string | null
+          location: string
+          member_count?: number
+          name: string
+          tags?: string[] | null
+          tiktok_url?: string | null
+        }
+        Update: {
+          activity_level?: string
+          category?: string
+          country?: string
+          created_at?: string
+          description?: string | null
+          facebook_url?: string | null
+          flag?: string
+          id?: string
+          instagram_url?: string | null
+          linkedin_url?: string | null
+          location?: string
+          member_count?: number
+          name?: string
+          tags?: string[] | null
+          tiktok_url?: string | null
+        }
+        Relationships: []
+      }
+      people: {
+        Row: {
+          avatar_color: string
+          avatar_initials: string
+          created_at: string
+          id: string
+          location: string | null
+          name: string
+          primary_platform: string | null
+          profile_url: string | null
+          role: string | null
+          tags: string[] | null
+          user_id: string | null
+        }
+        Insert: {
+          avatar_color?: string
+          avatar_initials?: string
+          created_at?: string
+          id?: string
+          location?: string | null
+          name: string
+          primary_platform?: string | null
+          profile_url?: string | null
+          role?: string | null
+          tags?: string[] | null
+          user_id?: string | null
+        }
+        Update: {
+          avatar_color?: string
+          avatar_initials?: string
+          created_at?: string
+          id?: string
+          location?: string | null
+          name?: string
+          primary_platform?: string | null
+          profile_url?: string | null
+          role?: string | null
+          tags?: string[] | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          career_type: string | null
+          created_at: string
+          current_location: string | null
+          display_name: string | null
+          id: string
+          platforms: string[] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          career_type?: string | null
+          created_at?: string
+          current_location?: string | null
+          display_name?: string | null
+          id?: string
+          platforms?: string[] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          career_type?: string | null
+          created_at?: string
+          current_location?: string | null
+          display_name?: string | null
+          id?: string
+          platforms?: string[] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      saved_communities: {
+        Row: {
+          community_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          community_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_communities_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

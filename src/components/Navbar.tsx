@@ -1,6 +1,7 @@
-import { Link, useLocation } from 'react-router-dom';
-import { Compass, Users, Map, LogIn, Sun, Moon } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Compass, Users, Map, LogIn, LogOut, Sun, Moon, User } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { useAuth } from '@/hooks/useAuth';
 
 const navItems = [
   { label: 'Discover', path: '/', icon: Compass },
@@ -10,11 +11,21 @@ const navItems = [
 
 export function Navbar() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [dark, setDark] = useState(false);
+  const { user, signOut } = useAuth();
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
+
+  const handleAuth = async () => {
+    if (user) {
+      await signOut();
+    } else {
+      navigate('/signin');
+    }
+  };
 
   return (
     <>
@@ -49,13 +60,29 @@ export function Navbar() {
             >
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-            <Link
-              to="/signin"
-              className="hidden rounded-full bg-primary px-5 py-2 font-dm text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 md:inline-flex items-center gap-2"
-            >
-              <LogIn className="h-4 w-4" />
-              Sign In
-            </Link>
+
+            {user ? (
+              <div className="hidden md:flex items-center gap-2">
+                <span className="flex h-9 items-center gap-2 rounded-full border border-border px-3 font-dm text-xs text-muted-foreground">
+                  <User className="h-3.5 w-3.5" />
+                  {user.email?.split('@')[0]}
+                </span>
+                <button
+                  onClick={handleAuth}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                to="/signin"
+                className="hidden rounded-full bg-primary px-5 py-2 font-dm text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 md:inline-flex items-center gap-2"
+              >
+                <LogIn className="h-4 w-4" />
+                Sign In
+              </Link>
+            )}
           </div>
         </div>
       </header>
@@ -79,13 +106,15 @@ export function Navbar() {
               </Link>
             );
           })}
-          <Link
-            to="/signin"
-            className="flex flex-col items-center gap-0.5 px-4 py-1 text-[10px] font-dm font-bold uppercase tracking-wider text-muted-foreground"
+          <button
+            onClick={handleAuth}
+            className={`flex flex-col items-center gap-0.5 px-4 py-1 text-[10px] font-dm font-bold uppercase tracking-wider ${
+              user ? 'text-primary' : 'text-muted-foreground'
+            }`}
           >
-            <LogIn className="h-5 w-5" />
-            Sign In
-          </Link>
+            {user ? <LogOut className="h-5 w-5" /> : <LogIn className="h-5 w-5" />}
+            {user ? 'Out' : 'Sign In'}
+          </button>
         </div>
       </nav>
     </>

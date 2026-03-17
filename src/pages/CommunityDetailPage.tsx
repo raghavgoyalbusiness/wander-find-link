@@ -1,12 +1,21 @@
 import { useParams, Link } from 'react-router-dom';
-import { communities, people } from '@/lib/seed-data';
 import { PlatformButton } from '@/components/PlatformButton';
 import { PersonCard } from '@/components/PersonCard';
-import { ArrowLeft, Users, Zap, Bookmark } from 'lucide-react';
+import { ArrowLeft, Users, Zap, Bookmark, BookmarkCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useCommunities, usePeople, useSavedCommunities, useToggleSave } from '@/lib/queries';
+import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
 
 export default function CommunityDetailPage() {
   const { id } = useParams();
+  const { data: communities = [] } = useCommunities();
+  const { data: people = [] } = usePeople();
+  const { data: savedSet } = useSavedCommunities();
+  const toggleSave = useToggleSave();
+  const { user } = useAuth();
+  const { toast } = useToast();
+
   const community = communities.find((c) => c.id === id);
 
   if (!community) {
@@ -17,6 +26,7 @@ export default function CommunityDetailPage() {
     );
   }
 
+  const isSaved = savedSet?.has(community.id) ?? false;
   const cityName = community.location.split(',')[0].trim();
   const relatedPeople = people.filter((p) => p.location.toLowerCase().includes(cityName.toLowerCase())).slice(0, 4);
 
@@ -26,6 +36,14 @@ export default function CommunityDetailPage() {
     community.facebook_url && { platform: 'Facebook' as const, url: community.facebook_url },
     community.tiktok_url && { platform: 'TikTok' as const, url: community.tiktok_url },
   ].filter(Boolean) as { platform: 'LinkedIn' | 'Instagram' | 'Facebook' | 'TikTok'; url: string }[];
+
+  const handleSave = () => {
+    if (!user) {
+      toast({ title: 'Sign in required', description: 'Please sign in to save communities.', variant: 'destructive' });
+      return;
+    }
+    toggleSave.mutate({ communityId: community.id, isSaved });
+  };
 
   return (
     <div className="mx-auto max-w-3xl px-6 pb-24 pt-8 md:pb-12">
@@ -38,7 +56,6 @@ export default function CommunityDetailPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.2, 0, 0, 1] }}
       >
-        {/* Header */}
         <div className="mb-4 flex items-center gap-2">
           <span className="text-2xl">{community.flag}</span>
           <span className="font-dm text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
@@ -62,14 +79,12 @@ export default function CommunityDetailPage() {
           </span>
         </div>
 
-        {/* Description */}
         <div className="mb-8 rounded-3xl border border-border bg-card p-8 shadow-card">
           <p className="font-dm text-base leading-relaxed text-foreground">
             {community.description}
           </p>
         </div>
 
-        {/* Tags */}
         <div className="mb-8 flex flex-wrap gap-2">
           {community.tags.map((tag) => (
             <span key={tag} className="rounded-full border border-border px-4 py-1.5 font-dm text-sm font-medium text-muted-foreground">
@@ -78,7 +93,6 @@ export default function CommunityDetailPage() {
           ))}
         </div>
 
-        {/* Platforms */}
         <div className="mb-8">
           <h2 className="mb-4 font-syne text-xl font-extrabold text-foreground">Find them on</h2>
           <div className="flex gap-3">
@@ -88,16 +102,20 @@ export default function CommunityDetailPage() {
           </div>
         </div>
 
-        {/* Save button */}
         <motion.button
           whileTap={{ scale: 0.97 }}
-          className="mb-12 flex w-full items-center justify-center gap-2 rounded-[20px] border border-border bg-card py-4 font-dm text-sm font-semibold text-foreground shadow-card transition-colors hover:bg-secondary"
+          onClick={handleSave}
+          disabled={toggleSave.isPending}
+          className={`mb-12 flex w-full items-center justify-center gap-2 rounded-[20px] border py-4 font-dm text-sm font-semibold shadow-card transition-colors ${
+            isSaved
+              ? 'border-primary bg-primary/10 text-primary'
+              : 'border-border bg-card text-foreground hover:bg-secondary'
+          }`}
         >
-          <Bookmark className="h-4 w-4" />
-          Save Community
+          {isSaved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
+          {isSaved ? 'Saved' : 'Save Community'}
         </motion.button>
 
-        {/* Related People */}
         {relatedPeople.length > 0 && (
           <div>
             <h2 className="mb-6 font-syne text-xl font-extrabold text-foreground">Nomads in {cityName}</h2>
