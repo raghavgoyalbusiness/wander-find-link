@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Search, Globe, Users, MapPin, Share2 } from 'lucide-react';
 import { CommunityCard } from '@/components/CommunityCard';
 import { FilterChips } from '@/components/FilterChips';
