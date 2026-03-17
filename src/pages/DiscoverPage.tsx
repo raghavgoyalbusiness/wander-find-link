@@ -74,7 +74,7 @@ export default function DiscoverPage() {
               type="text"
               placeholder="Search communities, cities, or topics..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => updateParam('search', e.target.value)}
               className="flex-1 bg-transparent font-dm text-sm text-foreground placeholder:text-muted-foreground outline-none"
             />
           </div>
