@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Navbar } from "@/components/Navbar";
 import { PageTransition } from "@/components/PageTransition";
+import { SuggestCommunityModal } from "@/components/SuggestCommunityModal";
 import DiscoverPage from "./pages/DiscoverPage";
 import PeoplePage from "./pages/PeoplePage";
 import MapPage from "./pages/MapPage";
