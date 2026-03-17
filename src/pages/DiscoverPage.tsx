@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Search, Globe, Users, MapPin, Share2 } from 'lucide-react';
 import { CommunityCard } from '@/components/CommunityCard';
 import { FilterChips } from '@/components/FilterChips';
@@ -8,12 +8,20 @@ import { useCommunities } from '@/lib/queries';
 import { useSearchParams } from 'react-router-dom';
 
 export default function DiscoverPage() {
-  const [searchParams] = useSearchParams();
-  const initialSearch = searchParams.get('search') || '';
-  const [search, setSearch] = useState(initialSearch);
-  const [category, setCategory] = useState<Category | 'All'>('All');
-  const [platform, setPlatform] = useState<Platform | 'All'>('All');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get('search') || '';
+  const category = (searchParams.get('category') as Category | 'All') || 'All';
+  const platform = (searchParams.get('platform') as Platform | 'All') || 'All';
   const { data: communities = [], isLoading } = useCommunities();
+
+  const updateParam = (key: string, value: string) => {
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      if (!value || value === 'All') next.delete(key);
+      else next.set(key, value);
+      return next;
+    }, { replace: true });
+  };
 
   const filtered = useMemo(() => {
     return communities.filter((c) => {
@@ -66,7 +74,7 @@ export default function DiscoverPage() {
               type="text"
               placeholder="Search communities, cities, or topics..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => updateParam('search', e.target.value)}
               className="flex-1 bg-transparent font-dm text-sm text-foreground placeholder:text-muted-foreground outline-none"
             />
           </div>
@@ -94,8 +102,8 @@ export default function DiscoverPage() {
         <FilterChips
           activeCategory={category}
           activePlatform={platform}
-          onCategoryChange={setCategory}
-          onPlatformChange={setPlatform}
+          onCategoryChange={(c) => updateParam('category', c)}
+          onPlatformChange={(p) => updateParam('platform', p)}
         />
       </section>
 
