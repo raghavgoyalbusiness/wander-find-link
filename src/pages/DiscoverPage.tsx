@@ -1,15 +1,19 @@
 import { useState, useMemo } from 'react';
 import { Search, Globe, Users, MapPin, Share2 } from 'lucide-react';
-import { communities } from '@/lib/seed-data';
 import { CommunityCard } from '@/components/CommunityCard';
 import { FilterChips } from '@/components/FilterChips';
 import { Category, Platform } from '@/lib/types';
 import { motion } from 'framer-motion';
+import { useCommunities } from '@/lib/queries';
+import { useSearchParams } from 'react-router-dom';
 
 export default function DiscoverPage() {
-  const [search, setSearch] = useState('');
+  const [searchParams] = useSearchParams();
+  const initialSearch = searchParams.get('search') || '';
+  const [search, setSearch] = useState(initialSearch);
   const [category, setCategory] = useState<Category | 'All'>('All');
   const [platform, setPlatform] = useState<Platform | 'All'>('All');
+  const { data: communities = [], isLoading } = useCommunities();
 
   const filtered = useMemo(() => {
     return communities.filter((c) => {
@@ -23,7 +27,7 @@ export default function DiscoverPage() {
       );
       return matchesSearch && matchesCategory && matchesPlatform;
     });
-  }, [search, category, platform]);
+  }, [search, category, platform, communities]);
 
   const totalMembers = communities.reduce((sum, c) => sum + c.member_count, 0);
   const totalCountries = new Set(communities.map((c) => c.country)).size;
@@ -50,7 +54,6 @@ export default function DiscoverPage() {
           {communities.length}+ communities curated for the modern worker. From Canggu to Mexico City.
         </motion.p>
 
-        {/* Search */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -98,7 +101,13 @@ export default function DiscoverPage() {
 
       {/* Grid */}
       <section className="mx-auto max-w-7xl px-6">
-        {filtered.length === 0 ? (
+        {isLoading ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[1,2,3,4,5,6].map(i => (
+              <div key={i} className="h-72 animate-pulse rounded-4xl bg-secondary" />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <p className="py-20 text-center font-dm text-muted-foreground">No communities found. Try adjusting your filters.</p>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

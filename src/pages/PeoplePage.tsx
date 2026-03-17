@@ -1,11 +1,12 @@
 import { useState, useMemo } from 'react';
 import { Search } from 'lucide-react';
-import { people } from '@/lib/seed-data';
 import { PersonCard } from '@/components/PersonCard';
 import { motion } from 'framer-motion';
+import { usePeople } from '@/lib/queries';
 
 export default function PeoplePage() {
   const [search, setSearch] = useState('');
+  const { data: people = [], isLoading } = usePeople();
 
   const filtered = useMemo(() => {
     if (!search) return people;
@@ -16,7 +17,7 @@ export default function PeoplePage() {
       p.location.toLowerCase().includes(q) ||
       p.tags.some(t => t.toLowerCase().includes(q))
     );
-  }, [search]);
+  }, [search, people]);
 
   return (
     <div className="pb-24 md:pb-12">
@@ -48,7 +49,13 @@ export default function PeoplePage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-6">
-        {filtered.length === 0 ? (
+        {isLoading ? (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {[1,2,3,4].map(i => (
+              <div key={i} className="h-56 animate-pulse rounded-4xl bg-secondary" />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <p className="py-20 text-center font-dm text-muted-foreground">No nomads found matching your search.</p>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
