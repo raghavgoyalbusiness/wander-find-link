@@ -102,8 +102,8 @@ export default function DiscoverPage() {
         <FilterChips
           activeCategory={category}
           activePlatform={platform}
-          onCategoryChange={setCategory}
-          onPlatformChange={setPlatform}
+          onCategoryChange={(c) => updateParam('category', c)}
+          onPlatformChange={(p) => updateParam('platform', p)}
         />
       </section>
 
