@@ -100,6 +100,49 @@ export type Database = {
         }
         Relationships: []
       }
+      community_suggestions: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          facebook_url: string | null
+          id: string
+          instagram_url: string | null
+          linkedin_url: string | null
+          location: string
+          name: string
+          status: string
+          tiktok_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          description: string
+          facebook_url?: string | null
+          id?: string
+          instagram_url?: string | null
+          linkedin_url?: string | null
+          location: string
+          name: string
+          status?: string
+          tiktok_url?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          facebook_url?: string | null
+          id?: string
+          instagram_url?: string | null
+          linkedin_url?: string | null
+          location?: string
+          name?: string
+          status?: string
+          tiktok_url?: string | null
+        }
+        Relationships: []
+      }
       people: {
         Row: {
           avatar_color: string

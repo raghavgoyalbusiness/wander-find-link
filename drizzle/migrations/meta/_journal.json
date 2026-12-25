@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798218582272,
+      "tag": "0000_create_community_suggestions",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798218644907,
+      "tag": "0001_validate_community_suggestion_links",
+      "breakpoints": true
+    }
+  ]
+}

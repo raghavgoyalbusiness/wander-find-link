@@ -2,23 +2,12 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Send } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { z } from 'zod';
-import { Category } from '@/lib/types';
-
-const suggestionSchema = z.object({
-  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100, 'Name must be under 100 characters'),
-  location: z.string().trim().min(2, 'Location is required').max(100, 'Location must be under 100 characters'),
-  category: z.string().min(1, 'Please select a category'),
-  description: z.string().trim().min(10, 'Description must be at least 10 characters').max(500, 'Description must be under 500 characters'),
-  linkedin_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
-  instagram_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
-  facebook_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
-  tiktok_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
-});
-
-type SuggestionForm = z.infer<typeof suggestionSchema>;
-
-const categories: Category[] = ['Entrepreneurs', 'Tech', 'Design', 'Marketing', 'Finance', 'Creators', 'Wellness'];
+import {
+  communitySuggestionCategories,
+  communitySuggestionSchema,
+  submitCommunitySuggestion,
+  SuggestionForm,
+} from '@/lib/community-suggestions';
 
 const initialForm: SuggestionForm = {
   name: '', location: '', category: '', description: '',
@@ -39,7 +28,7 @@ export function SuggestCommunityModal() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const result = suggestionSchema.safeParse(form);
+    const result = communitySuggestionSchema.safeParse(form);
     if (!result.success) {
       const fieldErrors: Partial<Record<keyof SuggestionForm, string>> = {};
       result.error.errors.forEach((err) => {
@@ -51,16 +40,23 @@ export function SuggestCommunityModal() {
     }
 
     setSubmitting(true);
-    // Simulate submission — wire to Supabase later
-    await new Promise((r) => setTimeout(r, 800));
-    setSubmitting(false);
-    setOpen(false);
-    setForm(initialForm);
-    setErrors({});
-    toast({
-      title: '🎉 Community suggested!',
-      description: 'Your suggestion has been submitted for review. Thank you!',
-    });
+    try {
+      await submitCommunitySuggestion(result.data);
+      setOpen(false);
+      setForm(initialForm);
+      setErrors({});
+      toast({
+        title: '🎉 Community suggested!',
+        description: 'Your suggestion has been submitted for review. Thank you!',
+      });
+    } catch {
+      toast({
+        title: 'Suggestion could not be submitted',
+        description: 'Please try again in a moment.',
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -107,7 +103,7 @@ export function SuggestCommunityModal() {
               </div>
 
               {/* Form */}
-              <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+              <form id="suggest-community-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
                 <Field label="Community Name" error={errors.name}>
                   <input
                     value={form.name}
@@ -135,7 +131,7 @@ export function SuggestCommunityModal() {
                     className="w-full rounded-[14px] border border-border bg-background px-4 py-3 font-dm text-sm text-foreground outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
                   >
                     <option value="">Select a category</option>
-                    {categories.map((c) => (
+                    {communitySuggestionCategories.map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}
                   </select>
@@ -173,7 +169,7 @@ export function SuggestCommunityModal() {
                   type="submit"
                   whileTap={{ scale: 0.97 }}
                   disabled={submitting}
-                  onClick={handleSubmit}
+                  form="suggest-community-form"
                   className="flex w-full items-center justify-center gap-2 rounded-[20px] bg-primary py-3.5 font-dm text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
                 >
                   {submitting ? (
